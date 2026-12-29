@@ -465,8 +465,31 @@ window.CoravieApp = (() => {
         `).join('')}</tbody>
       </table></div></div>
     `;
-    root.querySelectorAll('[data-inv]').forEach((b) => { b.onclick = async () => { await api.patch(`/api/inventory/${b.dataset.inv}`, { delta: Number(b.dataset.d) }); renderInventory(root); }; });
-    root.querySelectorAll('[data-reord]').forEach((b) => { b.onclick = async () => { await api.patch(`/api/inventory/${b.dataset.reord}`, { reorder: true }); toast('Reorder (+12 units) queued.', 'good'); renderInventory(root); }; });
+    root.querySelectorAll('[data-inv]').forEach((b) => {
+      b.onclick = async () => {
+        b.disabled = true;
+        try {
+          await api.patch(`/api/inventory/${b.dataset.inv}`, { delta: Number(b.dataset.d) });
+          await renderInventory(root);
+        } catch (err) {
+          toast(err.message || 'Could not update stock.', 'error');
+          b.disabled = false;
+        }
+      };
+    });
+    root.querySelectorAll('[data-reord]').forEach((b) => {
+      b.onclick = async () => {
+        b.disabled = true;
+        try {
+          await api.patch(`/api/inventory/${b.dataset.reord}`, { reorder: true });
+          toast('Reorder (+12 units) queued.', 'good');
+          await renderInventory(root);
+        } catch (err) {
+          toast(err.message || 'Could not queue reorder.', 'error');
+          b.disabled = false;
+        }
+      };
+    });
   }
 
   async function renderFinancials(root) {
