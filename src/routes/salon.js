@@ -17,7 +17,7 @@ router.get('/dashboard', (_req, res) => {
   const db = getDb();
   const paidToday = db.prepare("SELECT COALESCE(SUM(total), 0) AS s FROM tickets WHERE status = 'Paid'").get().s;
   const openTickets = db.prepare("SELECT COUNT(*) AS c, COALESCE(SUM(total), 0) AS s FROM tickets WHERE status = 'Open'").get();
-  const apptCount = db.prepare("SELECT COUNT(*) AS c FROM appointments WHERE appt_date = '2026-12-30'").get().c;
+  const apptCount = db.prepare("SELECT COUNT(*) AS c FROM appointments WHERE appt_date = date('now')").get().c;
   const busyStations = db.prepare("SELECT COUNT(*) AS c FROM stations WHERE status IN ('Busy','Overdue')").get().c;
   const totalStations = db.prepare('SELECT COUNT(*) AS c FROM stations').get().c || 1;
   const lowStock = db.prepare('SELECT COUNT(*) AS c FROM inventory WHERE stock <= reorder_level').get().c;
@@ -90,7 +90,7 @@ router.get('/clients', (req, res) => {
   if (filter === 'members') where.push("membership != 'None'");
   else if (filter === 'new') where.push('is_new = 1');
   else if (filter === 'topay') where.push('balance_due > 0');
-  else if (filter === 'winback') where.push("(last_seen IS NULL OR last_seen < '2026-10-15')");
+  else if (filter === 'winback') where.push("(last_seen IS NULL OR last_seen < date('now', '-75 days'))");
 
   if (q && String(q).trim()) {
     const like = `%${String(q).trim()}%`;
@@ -109,7 +109,7 @@ router.get('/clients', (req, res) => {
       SUM(CASE WHEN membership != 'None' THEN 1 ELSE 0 END) AS members_count,
       SUM(CASE WHEN is_new = 1 THEN 1 ELSE 0 END) AS new_count,
       SUM(CASE WHEN balance_due > 0 THEN 1 ELSE 0 END) AS topay_count,
-      SUM(CASE WHEN last_seen IS NULL OR last_seen < '2026-10-15' THEN 1 ELSE 0 END) AS winback_count
+      SUM(CASE WHEN last_seen IS NULL OR last_seen < date('now', '-75 days') THEN 1 ELSE 0 END) AS winback_count
     FROM clients
   `).get();
 
@@ -136,7 +136,7 @@ router.post('/clients', (req, res) => {
   const color = palette[Math.floor(Math.random() * palette.length)];
   const info = db.prepare(`
     INSERT INTO clients (name, email, phone, membership, is_new, notes, avatar_color, initials, last_seen)
-    VALUES (?, ?, ?, ?, 1, ?, ?, ?, '2026-12-30')
+    VALUES (?, ?, ?, ?, 1, ?, ?, ?, date('now'))
   `).run(name, email, phone, membership, notes, color, makeInitials(name));
   res.status(201).json(db.prepare('SELECT * FROM clients WHERE id = ?').get(info.lastInsertRowid));
 });
@@ -300,21 +300,35 @@ router.get('/staff', (_req, res) => {
 router.get('/inventory', (req, res) => {
   const db = getDb();
   const kind = req.query.kind ? String(req.query.kind) : '';
+  if (kind && !['Retail shelf', 'Back bar'].includes(kind)) {
+    return res.status(400).json({ error: 'Invalid inventory kind.' });
+  }
   const items = kind
-    ? db.prepare('SELECT * FROM inventory WHERE kind = ? ORDER BY stock ASC').all(kind)
-    : db.prepare('SELECT * FROM inventory ORDER BY stock ASC').all();
+    ? db.prepare('SELECT * FROM inventory WHERE kind = ? ORDER BY stock ASC, name ASC').all(kind)
+    : db.prepare('SELECT * FROM inventory ORDER BY stock ASC, name ASC').all();
   res.json({ items });
 });
 
 router.post('/inventory', (req, res) => {
   const name = cleanStr(req.body.name, 120);
   const sku = cleanStr(req.body.sku, 40) || `HR-${Date.now().toString().slice(-5)}`;
-  const kind = req.body.kind === 'Back bar' ? 'Back bar' : 'Retail shelf';
-  const stock = Math.max(0, Number(req.body.stock) || 0);
-  const cost = Math.max(0, Number(req.body.cost) || 0);
-  const price = Math.max(0, Number(req.body.price) || 0);
-  if (name.length < 2) return res.status(400).json({ error: 'Validation failed.', errors: { name: 'Product name required.' } });
+  const kind = req.body.kind || 'Retail shelf';
+  const stock = req.body.stock === undefined ? 0 : Number(req.body.stock);
+  const cost = req.body.cost === undefined ? 0 : Number(req.body.cost);
+  const price = req.body.price === undefined ? 0 : Number(req.body.price);
+  const errors = {};
+  if (name.length < 2) errors.name = 'Product name must be at least 2 characters.';
+  if (!sku) errors.sku = 'SKU is required.';
+  if (!['Retail shelf', 'Back bar'].includes(kind)) errors.kind = 'Choose a valid inventory kind.';
+  if (!Number.isSafeInteger(stock) || stock < 0) errors.stock = 'Stock must be a non-negative whole number.';
+  if (!Number.isFinite(cost) || cost < 0) errors.cost = 'Cost must be a non-negative number.';
+  if (!Number.isFinite(price) || price < 0) errors.price = 'Price must be a non-negative number.';
+  if (Object.keys(errors).length) return res.status(400).json({ error: 'Validation failed.', errors });
+
   const db = getDb();
+  if (db.prepare('SELECT id FROM inventory WHERE sku = ?').get(sku)) {
+    return res.status(409).json({ error: 'A product with this SKU already exists.', errors: { sku: 'SKU must be unique.' } });
+  }
   const info = db.prepare('INSERT INTO inventory (name, sku, kind, stock, cost, price) VALUES (?, ?, ?, ?, ?, ?)')
     .run(name, sku, kind, stock, cost, price);
   res.status(201).json(db.prepare('SELECT * FROM inventory WHERE id = ?').get(info.lastInsertRowid));
@@ -326,8 +340,37 @@ router.patch('/inventory/:id', (req, res) => {
   const db = getDb();
   const ex = db.prepare('SELECT * FROM inventory WHERE id = ?').get(id);
   if (!ex) return res.status(404).json({ error: 'Product not found.' });
-  const stock = req.body.delta !== undefined ? Math.max(0, ex.stock + Number(req.body.delta)) : Math.max(0, Number(req.body.stock ?? ex.stock));
-  const onOrder = req.body.reorder ? ex.on_order + 12 : ex.on_order;
+
+  const hasDelta = req.body.delta !== undefined;
+  const hasStock = req.body.stock !== undefined;
+  const reorder = req.body.reorder === true;
+  if (Number(hasDelta) + Number(hasStock) + Number(reorder) !== 1) {
+    return res.status(400).json({ error: 'Provide exactly one stock adjustment or reorder action.' });
+  }
+
+  let stock = ex.stock;
+  let onOrder = ex.on_order;
+  if (hasDelta) {
+    const delta = Number(req.body.delta);
+    if (!Number.isSafeInteger(delta)) {
+      return res.status(400).json({ error: 'Stock adjustment must be a whole number.' });
+    }
+    stock = ex.stock + delta;
+    if (!Number.isSafeInteger(stock) || stock < 0) {
+      return res.status(400).json({ error: 'Stock cannot be negative or exceed the supported range.' });
+    }
+  } else if (hasStock) {
+    stock = Number(req.body.stock);
+    if (!Number.isSafeInteger(stock) || stock < 0) {
+      return res.status(400).json({ error: 'Stock must be a non-negative whole number.' });
+    }
+  } else {
+    onOrder += 12;
+    if (!Number.isSafeInteger(onOrder)) {
+      return res.status(400).json({ error: 'On-order quantity exceeds the supported range.' });
+    }
+  }
+
   db.prepare("UPDATE inventory SET stock = ?, on_order = ?, updated_at = datetime('now') WHERE id = ?").run(stock, onOrder, id);
   res.json(db.prepare('SELECT * FROM inventory WHERE id = ?').get(id));
 });
@@ -382,7 +425,7 @@ router.post('/expenses', (req, res) => {
   const title = cleanStr(req.body.title, 120);
   const category = cleanStr(req.body.category || 'Supplies', 30);
   const amount = Number(req.body.amount);
-  const expenseDate = /^\d{4}-\d{2}-\d{2}$/.test(String(req.body.expense_date || '')) ? req.body.expense_date : '2026-12-30';
+  const expenseDate = /^\d{4}-\d{2}-\d{2}$/.test(String(req.body.expense_date || '')) ? req.body.expense_date : new Date().toISOString().slice(0, 10);
   const notes = cleanStr(req.body.notes, 300);
   const errors = {};
   if (title.length < 2) errors.title = 'Expense title required.';

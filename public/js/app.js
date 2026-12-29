@@ -461,12 +461,35 @@ window.CoravieApp = (() => {
           <tr><td><strong>${esc(i.name)}</strong></td><td>${esc(i.sku)}</td><td>${esc(i.kind)}</td>
           <td><span class="${i.stock <= i.reorder_level ? 'badge badge-bad' : 'badge badge-good'}">${i.stock}</span></td>
           <td>${i.on_order}</td><td>${money(i.cost)}</td><td>${i.price ? money(i.price) : '—'}</td>
-          <td><div class="toolbar-group"><button type="button" class="btn btn-sm" data-inv="${i.id}" data-d="-1">-</button><button type="button" class="btn btn-sm" data-inv="${i.id}" data-d="1">+</button><button type="button" class="btn btn-sm btn-primary" data-reord="${i.id}">Reorder</button></div></td></tr>
+          <td><div class="toolbar-group"><button type="button" class="btn btn-sm" data-inv="${i.id}" data-d="-1" ${i.stock <= 0 ? 'disabled' : ''} aria-label="Decrease ${esc(i.name)} stock">-</button><button type="button" class="btn btn-sm" data-inv="${i.id}" data-d="1" aria-label="Increase ${esc(i.name)} stock">+</button><button type="button" class="btn btn-sm btn-primary" data-reord="${i.id}">Reorder</button></div></td></tr>
         `).join('')}</tbody>
       </table></div></div>
     `;
-    root.querySelectorAll('[data-inv]').forEach((b) => { b.onclick = async () => { await api.patch(`/api/inventory/${b.dataset.inv}`, { delta: Number(b.dataset.d) }); renderInventory(root); }; });
-    root.querySelectorAll('[data-reord]').forEach((b) => { b.onclick = async () => { await api.patch(`/api/inventory/${b.dataset.reord}`, { reorder: true }); toast('Reorder (+12 units) queued.', 'good'); renderInventory(root); }; });
+    root.querySelectorAll('[data-inv]').forEach((b) => {
+      b.onclick = async () => {
+        b.disabled = true;
+        try {
+          await api.patch(`/api/inventory/${b.dataset.inv}`, { delta: Number(b.dataset.d) });
+          await renderInventory(root);
+        } catch (err) {
+          toast(err.message || 'Could not update stock.', 'error');
+          b.disabled = false;
+        }
+      };
+    });
+    root.querySelectorAll('[data-reord]').forEach((b) => {
+      b.onclick = async () => {
+        b.disabled = true;
+        try {
+          await api.patch(`/api/inventory/${b.dataset.reord}`, { reorder: true });
+          toast('Reorder (+12 units) queued.', 'good');
+          await renderInventory(root);
+        } catch (err) {
+          toast(err.message || 'Could not queue reorder.', 'error');
+          b.disabled = false;
+        }
+      };
+    });
   }
 
   async function renderFinancials(root) {
