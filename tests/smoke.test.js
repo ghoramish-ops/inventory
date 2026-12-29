@@ -100,6 +100,22 @@ test('clients CSV export works with safe headers', async () => {
 });
 
 
+
+test('date defaults follow the current day instead of a frozen demo date', async () => {
+  const headers = { 'x-csrf-token': csrfToken, Cookie: csrfCookie };
+  const today = new Date().toISOString().slice(0, 10);
+  const email = `date-check-${Date.now()}@example.test`;
+  const client = await req('POST', '/api/clients', { name: 'Date Check', email }, headers);
+  assert.equal(client.status, 201);
+  assert.equal(client.json.last_seen, today);
+
+  const expense = await req('POST', '/api/expenses', {
+    title: 'Date default check', amount: 1
+  }, headers);
+  assert.equal(expense.status, 201);
+  assert.equal(expense.json.expense_date, today);
+});
+
 test('inventory rejects invalid quantities and duplicate SKUs', async () => {
   const headers = { 'x-csrf-token': csrfToken, Cookie: csrfCookie };
   const invalid = await req('POST', '/api/inventory', {
