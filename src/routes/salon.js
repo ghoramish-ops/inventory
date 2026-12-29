@@ -17,7 +17,7 @@ router.get('/dashboard', (_req, res) => {
   const db = getDb();
   const paidToday = db.prepare("SELECT COALESCE(SUM(total), 0) AS s FROM tickets WHERE status = 'Paid'").get().s;
   const openTickets = db.prepare("SELECT COUNT(*) AS c, COALESCE(SUM(total), 0) AS s FROM tickets WHERE status = 'Open'").get();
-  const apptCount = db.prepare("SELECT COUNT(*) AS c FROM appointments WHERE appt_date = '2026-12-30'").get().c;
+  const apptCount = db.prepare("SELECT COUNT(*) AS c FROM appointments WHERE appt_date = date('now')").get().c;
   const busyStations = db.prepare("SELECT COUNT(*) AS c FROM stations WHERE status IN ('Busy','Overdue')").get().c;
   const totalStations = db.prepare('SELECT COUNT(*) AS c FROM stations').get().c || 1;
   const lowStock = db.prepare('SELECT COUNT(*) AS c FROM inventory WHERE stock <= reorder_level').get().c;
@@ -90,7 +90,7 @@ router.get('/clients', (req, res) => {
   if (filter === 'members') where.push("membership != 'None'");
   else if (filter === 'new') where.push('is_new = 1');
   else if (filter === 'topay') where.push('balance_due > 0');
-  else if (filter === 'winback') where.push("(last_seen IS NULL OR last_seen < '2026-10-15')");
+  else if (filter === 'winback') where.push("(last_seen IS NULL OR last_seen < date('now', '-75 days'))");
 
   if (q && String(q).trim()) {
     const like = `%${String(q).trim()}%`;
@@ -109,7 +109,7 @@ router.get('/clients', (req, res) => {
       SUM(CASE WHEN membership != 'None' THEN 1 ELSE 0 END) AS members_count,
       SUM(CASE WHEN is_new = 1 THEN 1 ELSE 0 END) AS new_count,
       SUM(CASE WHEN balance_due > 0 THEN 1 ELSE 0 END) AS topay_count,
-      SUM(CASE WHEN last_seen IS NULL OR last_seen < '2026-10-15' THEN 1 ELSE 0 END) AS winback_count
+      SUM(CASE WHEN last_seen IS NULL OR last_seen < date('now', '-75 days') THEN 1 ELSE 0 END) AS winback_count
     FROM clients
   `).get();
 
@@ -136,7 +136,7 @@ router.post('/clients', (req, res) => {
   const color = palette[Math.floor(Math.random() * palette.length)];
   const info = db.prepare(`
     INSERT INTO clients (name, email, phone, membership, is_new, notes, avatar_color, initials, last_seen)
-    VALUES (?, ?, ?, ?, 1, ?, ?, ?, '2026-12-30')
+    VALUES (?, ?, ?, ?, 1, ?, ?, ?, date('now'))
   `).run(name, email, phone, membership, notes, color, makeInitials(name));
   res.status(201).json(db.prepare('SELECT * FROM clients WHERE id = ?').get(info.lastInsertRowid));
 });
@@ -425,7 +425,7 @@ router.post('/expenses', (req, res) => {
   const title = cleanStr(req.body.title, 120);
   const category = cleanStr(req.body.category || 'Supplies', 30);
   const amount = Number(req.body.amount);
-  const expenseDate = /^\d{4}-\d{2}-\d{2}$/.test(String(req.body.expense_date || '')) ? req.body.expense_date : '2026-12-30';
+  const expenseDate = /^\d{4}-\d{2}-\d{2}$/.test(String(req.body.expense_date || '')) ? req.body.expense_date : new Date().toISOString().slice(0, 10);
   const notes = cleanStr(req.body.notes, 300);
   const errors = {};
   if (title.length < 2) errors.title = 'Expense title required.';
