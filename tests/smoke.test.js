@@ -98,3 +98,39 @@ test('clients CSV export works with safe headers', async () => {
   assert.equal(res.status, 200);
   assert.ok(res.raw.includes('ID,Client,Email,Phone,Membership'));
 });
+
+
+test('inventory rejects invalid quantities and duplicate SKUs', async () => {
+  const headers = { 'x-csrf-token': csrfToken, Cookie: csrfCookie };
+  const invalid = await req('POST', '/api/inventory', {
+    name: 'Bad stock item', sku: `BAD-${Date.now()}`, stock: 1.5, cost: 2, price: 3
+  }, headers);
+  assert.equal(invalid.status, 400);
+  assert.ok(invalid.json.errors.stock);
+
+  const sku = `SMOKE-${Date.now()}`;
+  const payload = { name: 'Smoke inventory item', sku, kind: 'Retail shelf', stock: 4, cost: 2.5, price: 5 };
+  const created = await req('POST', '/api/inventory', payload, headers);
+  assert.equal(created.status, 201);
+  assert.equal(created.json.stock, 4);
+
+  const duplicate = await req('POST', '/api/inventory', payload, headers);
+  assert.equal(duplicate.status, 409);
+  assert.ok(duplicate.json.errors.sku);
+
+  const adjusted = await req('PATCH', `/api/inventory/${created.json.id}`, { delta: 2 }, headers);
+  assert.equal(adjusted.status, 200);
+  assert.equal(adjusted.json.stock, 6);
+
+  const invalidAdjustment = await req('PATCH', `/api/inventory/${created.json.id}`, { delta: -99 }, headers);
+  assert.equal(invalidAdjustment.status, 400);
+
+  const reordered = await req('PATCH', `/api/inventory/${created.json.id}`, { reorder: true }, headers);
+  assert.equal(reordered.status, 200);
+  assert.equal(reordered.json.on_order, created.json.on_order + 12);
+});
+
+test('inventory kind filter rejects unsupported values', async () => {
+  const res = await req('GET', '/api/inventory?kind=unknown');
+  assert.equal(res.status, 400);
+});
