@@ -12,8 +12,8 @@ A login-free salon operations dashboard with client records, appointments, servi
 
 ### Windows PowerShell
 ```powershell
-.\\build.ps1
-.\\start.ps1
+.\build.ps1
+.\start.ps1
 ```
 
 ### macOS / Linux / Git Bash
