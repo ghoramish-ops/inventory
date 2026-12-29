@@ -1,36 +1,44 @@
-# Horalo Clone (Login-Free)
+# Coravie PRO — Salon Management
 
-Complete login-free employee time-tracking and team attendance dashboard inspired by `https://demo.codeandchill.store/horalo/dashboard`.
+A login-free salon operations dashboard with client records, appointments, services, staff, checkout, inventory, expenses, reporting, and workspace settings.
 
 ## Stack
-- Node.js 22.5+ / 24
-- Express 4
-- Vanilla HTML, CSS, and JavaScript (zero frontend frameworks)
-- SQLite via `node:sqlite` `DatabaseSync` (WAL, foreign keys, prepared statements, indexes)
-- `dotenv` and `cookie-parser`
+- Node.js 22.5+ (built-in `node:sqlite` preferred)
+- Express 4 with a lightweight HTTP compatibility fallback
+- SQLite with WAL mode, foreign keys, constraints, and prepared statements
+- Vanilla HTML, CSS, and JavaScript
 
-## Hard Guarantee: Login-Free
-- Zero login form, registration form, password field, sign-in button, auth gate, auth redirect, auth middleware, or auth tables.
-- Opens directly to `/dashboard`. Every page is reachable without credentials.
+## Run locally
 
-## Quick Start (Windows PowerShell 5.1)
+### Windows PowerShell
 ```powershell
-.\build.ps1
-.\start.ps1
-.\status.ps1
-.\stop.ps1
+.\\build.ps1
+.\\start.ps1
 ```
 
-## Quick Start (CLI / Git Bash)
+### macOS / Linux / Git Bash
 ```bash
 cp .env.example .env
 npm install
 npm start
 ```
-Then open `http://127.0.0.1:3456/dashboard`.
 
-## Tests
+Open [http://127.0.0.1:3456/dashboard](http://127.0.0.1:3456/dashboard).
+
+The app intentionally has no login screen. Do not expose it to the public internet without adding authentication and access controls; CSRF protection and rate limiting are not substitutes for authentication.
+
+## Database
+The default SQLite file is `data/horalo.db`. Override it with `DB_PATH`. Seed demo data with:
+
+```bash
+npm run seed
+```
+
+## Verification
 ```bash
 npm test
+npx playwright install chromium
 npm run test:e2e
 ```
+
+GitHub Actions runs the smoke and browser suites on Node.js 22 and 24.
