@@ -1,0 +1,72 @@
+{
+  "sourceUrl": "https://demo.codeandchill.store/coravie/clients",
+  "appTitle": "Coravie PRO — Halcyon Row Salon (cloned as horalo-clone)",
+  "inspectedAt": "2026-12-30",
+  "entryBehavior": {
+    "loginRequired": false,
+    "opensDirectlyToApp": true,
+    "demoProfile": "Imani Castellane (Owner, imani@halcyonrow.co)",
+    "omittedReferenceFeature": "Settings > Profile Screen lock PIN intentionally NOT reproduced (hard no-login/no-password rule)"
+  },
+  "lightTheme": {
+    "--bg": "#faf6f7",
+    "--card": "#ffffff",
+    "--card-2": "#faf5f7",
+    "--card-3": "#3a10240d",
+    "--well": "#f3eaee",
+    "--frame": "#2f4050",
+    "--side-ink": "#ffffff",
+    "--side-muted": "#b0b6bd",
+    "--line": "#3a102414",
+    "--line-2": "#3a102424",
+    "--accent": "#2a2c33",
+    "--accent-hi": "#26282e",
+    "--accent-soft": "#e8e8e9",
+    "--accent-ink": "#ffffff",
+    "--accent-2": "#4a7fb5",
+    "--accent-2-soft": "#e6edf5",
+    "--ink": "#17141a",
+    "--ink-2": "#443c45",
+    "--muted": "#6b6069",
+    "--good": "#12753a",
+    "--good-soft": "#def3e5",
+    "--warn": "#a14a06",
+    "--warn-soft": "#fbecd9",
+    "--bad": "#c2261d",
+    "--bad-soft": "#fbe4e2",
+    "--info": "#0369a1",
+    "--info-soft": "#e0f0fa"
+  },
+  "darkTheme": {
+    "--bg": "#140b10",
+    "--card": "#20141a",
+    "--card-2": "#2a1c23",
+    "--well": "#382731",
+    "--frame": "#1a2128",
+    "--side-ink": "#ffffff",
+    "--side-muted": "#a8abad",
+    "--accent": "#63656a",
+    "--accent-2": "#4a7fb5",
+    "--ink": "#f7eef2",
+    "--ink-2": "#d9cad1",
+    "--muted": "#b09ea7",
+    "--good": "#5fd08c",
+    "--warn": "#f2b65a",
+    "--bad": "#ff8f86",
+    "--info": "#6cc4f5"
+  },
+  "palettes": {
+    "ink": { "accent": "#2a2c33", "accent2": "#4a7fb5" },
+    "berry": { "accent": "#bc1958", "accent2": "#0f8f86" },
+    "fern": { "accent": "#23704a", "accent2": "#d9973a" },
+    "terracotta": { "accent": "#b8472a", "accent2": "#4f7f5f" },
+    "lagoon": { "accent": "#0b7285", "accent2": "#e07a5f" }
+  },
+  "layout": {
+    "--side-w": "256px",
+    "--side-mini": "76px",
+    "--top-h": "64px",
+    "--radius": "10px",
+    "--radius-sm": "7px"
+  }
+}

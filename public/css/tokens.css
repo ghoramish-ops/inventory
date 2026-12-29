@@ -1,0 +1,123 @@
+/* Exact design tokens extracted from https://demo.codeandchill.store/coravie/clients */
+:root {
+  --bg: #faf6f7;
+  --card: #ffffff;
+  --card-2: #faf5f7;
+  --card-3: #3a10240d;
+  --card-glass: rgba(255, 255, 255, 0.72);
+  --well: #f3eaee;
+  --frame: #2f4050;
+  --side-ink: #ffffff;
+  --side-muted: #b0b6bd;
+  --side-hover: rgba(255, 255, 255, 0.08);
+  --side-pill: rgba(255, 255, 255, 0.17);
+  --side-line: rgba(255, 255, 255, 0.12);
+  --line: #3a102414;
+  --line-2: #3a102424;
+  --track: #f3eaee;
+
+  --accent: #2a2c33;
+  --accent-hi: #26282e;
+  --accent-soft: #e8e8e9;
+  --accent-ink: #ffffff;
+  --accent-2: #4a7fb5;
+  --accent-2-soft: #e6edf5;
+  --accent-2-text: #4677aa;
+
+  --ink: #17141a;
+  --ink-2: #443c45;
+  --muted: #6b6069;
+
+  --good: #12753a;
+  --good-mark: #22a55a;
+  --good-soft: #def3e5;
+  --warn: #a14a06;
+  --warn-mark: #e8930c;
+  --warn-soft: #fbecd9;
+  --bad: #c2261d;
+  --bad-mark: #e2483e;
+  --bad-soft: #fbe4e2;
+  --info: #0369a1;
+  --info-soft: #e0f0fa;
+  --tip: #2a2c33;
+  --tip-ink: #ffffff;
+
+  --font-sans: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: var(--font-sans);
+  --text-scale: 1;
+  --fs-2xs: calc(11px * var(--text-scale));
+  --fs-xs: calc(12px * var(--text-scale));
+  --fs-sm: calc(12.5px * var(--text-scale));
+  --fs-md: calc(13.5px * var(--text-scale));
+  --fs-base: calc(14px * var(--text-scale));
+  --fs-lg: calc(15px * var(--text-scale));
+  --fs-xl: calc(17px * var(--text-scale));
+  --fs-2xl: calc(20px * var(--text-scale));
+  --fs-3xl: calc(22px * var(--text-scale));
+  --fs-4xl: calc(26px * var(--text-scale));
+  --fs-display: calc(34px * var(--text-scale));
+
+  --pad: 18px;
+  --row-pad: 11px;
+  --gap: 16px;
+  --app-pad: clamp(16px, 2vw, 32px);
+  --max: 1600px;
+  --side-w: 256px;
+  --side-mini: 76px;
+  --top-h: 64px;
+  --radius: 10px;
+  --radius-sm: 7px;
+  --shadow: 0 1px 2px #3a10240a, 0 6px 18px -12px #3a10242e;
+  --shadow-lg: 0 2px 6px #3a102414, 0 30px 60px -24px #3a102459;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --focus-ring: 2px;
+}
+
+[data-theme="dark"] {
+  --bg: #140b10;
+  --card: #20141a;
+  --card-2: #2a1c23;
+  --card-3: #ffffff0f;
+  --well: #382731;
+  --frame: #1a2128;
+  --side-ink: #ffffff;
+  --side-muted: #a8abad;
+  --line: #ffffff14;
+  --line-2: #ffffff26;
+  --track: #2a1c23;
+  --accent: #63656a;
+  --accent-hi: #737479;
+  --accent-soft: #2f262c;
+  --accent-ink: #ffffff;
+  --accent-2: #4a7fb5;
+  --accent-2-soft: #282939;
+  --ink: #f7eef2;
+  --ink-2: #d9cad1;
+  --muted: #b09ea7;
+  --good: #5fd08c;
+  --good-soft: #13301f;
+  --warn: #f2b65a;
+  --warn-soft: #36270f;
+  --bad: #ff8f86;
+  --bad-soft: #3a1a1a;
+  --info: #6cc4f5;
+  --info-soft: #0f2a3d;
+  --shadow: 0 1px 2px #0006, 0 10px 24px -16px #000c;
+  --shadow-lg: 0 2px 6px #00000080, 0 40px 80px -28px #000000f2;
+}
+
+[data-palette="berry"] { --accent: #bc1958; --accent-hi: #a1144b; --accent-soft: #fae5ee; --accent-2: #0f8f86; }
+[data-palette="fern"] { --accent: #23704a; --accent-hi: #1c5c3c; --accent-soft: #e2f1e9; --accent-2: #d9973a; }
+[data-palette="terracotta"] { --accent: #b8472a; --accent-hi: #9d3a21; --accent-soft: #f7e9e4; --accent-2: #4f7f5f; }
+[data-palette="lagoon"] { --accent: #0b7285; --accent-hi: #095c6c; --accent-soft: #e1f1f4; --accent-2: #e07a5f; }
+
+[data-density="compact"] { --pad: 13px; --row-pad: 7px; --gap: 11px; --app-pad: 16px; }
+[data-motion="calm"] * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "horalo-clone",
+  "version": "1.0.0",
+  "description": "Login-free employee time-tracking and team attendance dashboard inspired by Horalo.",
+  "main": "server.js",
+  "private": true,
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/smoke.test.js",
+    "test:e2e": "npx playwright test",
+    "seed": "node src/database/seed.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
+  }
+}
