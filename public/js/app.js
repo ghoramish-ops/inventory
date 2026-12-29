@@ -461,7 +461,7 @@ window.CoravieApp = (() => {
           <tr><td><strong>${esc(i.name)}</strong></td><td>${esc(i.sku)}</td><td>${esc(i.kind)}</td>
           <td><span class="${i.stock <= i.reorder_level ? 'badge badge-bad' : 'badge badge-good'}">${i.stock}</span></td>
           <td>${i.on_order}</td><td>${money(i.cost)}</td><td>${i.price ? money(i.price) : '—'}</td>
-          <td><div class="toolbar-group"><button type="button" class="btn btn-sm" data-inv="${i.id}" data-d="-1">-</button><button type="button" class="btn btn-sm" data-inv="${i.id}" data-d="1">+</button><button type="button" class="btn btn-sm btn-primary" data-reord="${i.id}">Reorder</button></div></td></tr>
+          <td><div class="toolbar-group"><button type="button" class="btn btn-sm" data-inv="${i.id}" data-d="-1" ${i.stock <= 0 ? 'disabled' : ''} aria-label="Decrease ${esc(i.name)} stock">-</button><button type="button" class="btn btn-sm" data-inv="${i.id}" data-d="1" aria-label="Increase ${esc(i.name)} stock">+</button><button type="button" class="btn btn-sm btn-primary" data-reord="${i.id}">Reorder</button></div></td></tr>
         `).join('')}</tbody>
       </table></div></div>
     `;
